@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Search · 9-Day Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #141820;
+  --card: #1a1f2e;
+  --border: rgba(255,255,255,0.07);
+  --border-hi: rgba(99,179,237,0.3);
+  --text: #e8eaf2;
+  --muted: #6b7280;
+  --blue: #63b3ed;
+  --blue-dim: rgba(99,179,237,0.12);
+  --green: #68d391;
+  --green-dim: rgba(104,211,145,0.12);
+  --amber: #f6ad55;
+  --amber-dim: rgba(246,173,85,0.12);
+  --purple: #b794f4;
+  --purple-dim: rgba(183,148,244,0.12);
+  --red: #fc8181;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* NOISE OVERLAY */
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;opacity:0.4;}
+
+/* GLOW BG */
+body::after{content:'';position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 70% 50% at 20% 10%,rgba(99,179,237,0.04) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 60% at 85% 85%,rgba(183,148,244,0.04) 0%,transparent 60%);
+  pointer-events:none;}
+
+/* ── HEADER ── */
+header{position:relative;z-index:10;padding:2.5rem 2rem 0;text-align:center;}
+.badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:0.15em;color:var(--blue);background:var(--blue-dim);
+  border:1px solid rgba(99,179,237,0.25);border-radius:99px;padding:4px 14px;margin-bottom:1rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;line-height:1.1;margin-bottom:0.5rem;}
+h1 span{color:var(--blue);}
+.sub{font-size:13px;color:var(--muted);font-weight:300;margin-bottom:2rem;}
+
+/* ── STATS BAR ── */
+.stats-bar{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:2rem;}
+.stat{text-align:center;}
+.stat-n{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:var(--blue);}
+.stat-l{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-top:2px;}
+
+/* ── MAIN ── */
+main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 1rem 5rem;}
+
+/* ── TAB NAV ── */
+.tabs{display:flex;gap:6px;margin-bottom:1.5rem;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:7px 18px;border-radius:99px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-family:'Sora',sans-serif;font-size:12px;
+  cursor:pointer;transition:all 0.2s;}
+.tab.active{background:var(--blue-dim);border-color:rgba(99,179,237,0.4);color:var(--blue);}
+.tab:hover:not(.active){border-color:var(--border-hi);color:var(--text);}
+
+/* ── VIEW TOGGLE ── */
+.view-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px;}
+.view-toggle{display:flex;gap:6px;}
+.vbtn{padding:5px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;
+  color:var(--muted);font-family:'Sora',sans-serif;font-size:11px;cursor:pointer;transition:all 0.15s;}
+.vbtn.active{background:var(--surface);border-color:var(--border-hi);color:var(--text);}
+.progress-mini{font-size:12px;color:var(--muted);}
+.progress-mini strong{color:var(--green);}
+
+/* ── OVERALL PROGRESS BAR ── */
+.big-progress{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:1.5rem;}
+.big-progress-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.big-progress-label span:first-child{font-size:13px;font-weight:600;}
+.big-progress-label span:last-child{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);}
+.track{height:8px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+.seg-labels{display:flex;justify-content:space-between;margin-top:10px;}
+.seg-label{font-size:10px;color:var(--muted);}
+
+/* ── DAY VIEW ── */
+.day-card{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden;transition:border-color 0.2s;}
+.day-card:hover{border-color:rgba(99,179,237,0.2);}
+.day-header{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;}
+.day-num{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;
+  color:var(--blue);background:var(--blue-dim);border-radius:6px;padding:3px 8px;white-space:nowrap;}
+.day-title{font-size:13px;font-weight:600;flex:1;}
+.day-meta{font-size:11px;color:var(--muted);white-space:nowrap;}
+.day-chevron{color:var(--muted);font-size:12px;transition:transform 0.2s;}
+.day-card.open .day-chevron{transform:rotate(90deg);}
+.day-body{display:none;border-top:1px solid var(--border);}
+.day-card.open .day-body{display:block;}
+
+/* ── QUESTION ITEM ── */
+.q-item{display:flex;align-items:flex-start;gap:12px;padding:11px 18px;
+  border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.12s;}
+.q-item:last-child{border-bottom:none;}
+.q-item:hover{background:rgba(255,255,255,0.02);}
+.q-check{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.15);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all 0.2s;}
+.q-check.done{background:var(--green);border-color:var(--green);}
+.q-check.done::after{content:'';width:5px;height:9px;border:2px solid #0d0f14;
+  border-top:none;border-left:none;transform:rotate(45deg) translateY(-1px);display:block;}
+.q-info{flex:1;}
+.q-name{font-size:13px;line-height:1.4;}
+.q-name.done{text-decoration:line-through;color:var(--muted);}
+.q-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;}
+.tag{font-size:9px;padding:2px 7px;border-radius:99px;font-weight:500;letter-spacing:0.04em;}
+.tag-easy{background:var(--green-dim);color:var(--green);}
+.tag-med{background:var(--amber-dim);color:var(--amber);}
+.tag-1d{background:var(--blue-dim);color:var(--blue);}
+.tag-ans{background:var(--purple-dim);color:var(--purple);}
+.tag-2d{background:rgba(252,129,129,0.12);color:var(--red);}
+.q-link{font-size:10px;color:var(--blue);text-decoration:none;opacity:0.7;margin-left:auto;white-space:nowrap;padding-top:2px;}
+.q-link:hover{opacity:1;}
+
+/* ── ALL QUESTIONS VIEW ── */
+.section-group{margin-bottom:1.5rem;}
+.section-group-title{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;
+  color:var(--blue);text-transform:uppercase;padding:8px 0 10px;border-bottom:1px solid var(--border);margin-bottom:2px;}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:1;text-align:center;padding:2rem;font-size:11px;color:var(--muted);}
+footer a{color:var(--blue);text-decoration:none;}
+
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.day-card{animation:fadein 0.3s ease both;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">STRIVER A2Z · BINARY SEARCH</div>
+  <h1>9-Day <span>Binary Search</span> Sprint</h1>
+  <p class="sub">Easy + Medium · 1D Arrays · Search Space · 2D Arrays</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-n" id="s-done">0</div><div class="stat-l">Solved</div></div>
+    <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">Total</div></div>
+    <div class="stat"><div class="stat-n" id="s-days">0</div><div class="stat-l">Days Done</div></div>
+    <div class="stat"><div class="stat-n" id="s-pct">0%</div><div class="stat-l">Progress</div></div>
+  </div>
+</header>
+
+<main>
+  <div class="big-progress">
+    <div class="big-progress-label"><span>Overall Progress</span><span id="pct-label">0 / 0</span></div>
+    <div class="track"><div class="fill" id="big-fill" style="width:0%"></div></div>
+    <div class="seg-labels">
+      <span class="seg-label">Day 1</span>
+      <span class="seg-label">Day 3</span>
+      <span class="seg-label">Day 5</span>
+      <span class="seg-label">Day 7</span>
+      <span class="seg-label">Day 9</span>
+    </div>
+  </div>
+
+  <div class="view-row">
+    <div class="tabs" id="tabs">
+      <button class="tab active" onclick="setView('schedule',this)">Schedule View</button>
+      <button class="tab" onclick="setView('all',this)">All Questions</button>
+    </div>
+    <div class="progress-mini" id="day-mini"></div>
+  </div>
+
+  <div id="schedule-view"></div>
+  <div id="all-view" style="display:none;"></div>
+</main>
+
+<footer>Questions sourced from <a href="https://takeuforward.org/dsa/strivers-a2z-sheet-learn-dsa-a-to-z" target="_blank">takeuforward.org</a> · Binary Search section · Easy & Medium only</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+// Striver A2Z Binary Search: 1D, BS on Answers, 2D — Easy & Medium only
+const QUESTIONS = [
+  // ─── 1D ARRAYS (Easy) ───
+  {id:'bs01', name:'Binary Search to find X in sorted array', diff:'Easy', section:'1D Arrays', lc:'https://leetcode.com/problems/binary-search/'},
+  {id:'bs02', name:'Implement Lower Bound', diff:'Easy', section:'1D Arrays', lc:'https://leetcode.com/problems/search-insert-position/'},
+  {id:'bs03', name:'Implement Upper Bound', diff:'Easy', section:'1D Arrays', lc:'https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/'},
+  {id:'bs04', name:'Search Insert Position', diff:'Easy', section:'1D Arrays', lc:'https://leetcode.com/problems/search-insert-position/'},
+  {id:'bs05', name:'Floor and Ceil in Sorted Array', diff:'Easy', section:'1D Arrays', lc:'https://www.geeksforgeeks.org/floor-and-ceil-from-a-bst/'},
+  {id:'bs06', name:'Find First and Last Position of Element', diff:'Medium', section:'1D Arrays', lc:'https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/'},
+  {id:'bs07', name:'Count Occurrences in Sorted Array', diff:'Easy', section:'1D Arrays', lc:'https://www.geeksforgeeks.org/count-occurrences-in-a-sorted-array/'},
+  {id:'bs08', name:'Search in Rotated Sorted Array I', diff:'Medium', section:'1D Arrays', lc:'https://leetcode.com/problems/search-in-rotated-sorted-array/'},
+  {id:'bs09', name:'Search in Rotated Sorted Array II', diff:'Medium', section:'1D Arrays', lc:'https://leetcode.com/problems/search-in-rotated-sorted-array-ii/'},
+  {id:'bs10', name:'Find Minimum in Rotated Sorted Array', diff:'Medium', section:'1D Arrays', lc:'https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/'},
+  {id:'bs11', name:'Find out how many times array is rotated', diff:'Easy', section:'1D Arrays', lc:'https://www.geeksforgeeks.org/find-rotation-count-rotated-sorted-array/'},
+  {id:'bs12', name:'Single Element in a Sorted Array', diff:'Medium', section:'1D Arrays', lc:'https://leetcode.com/problems/single-element-in-a-sorted-array/'},
+  {id:'bs13', name:'Find Peak Element', diff:'Medium', section:'1D Arrays', lc:'https://leetcode.com/problems/find-peak-element/'},
+
+  // ─── BS ON ANSWERS (Medium) ───
+  {id:'ba01', name:'Find Square Root of a Number (BS)', diff:'Easy', section:'BS on Answers', lc:'https://leetcode.com/problems/sqrtx/'},
+  {id:'ba02', name:'Find Nth Root of a Number', diff:'Easy', section:'BS on Answers', lc:'https://www.geeksforgeeks.org/find-nth-root-of-m/'},
+  {id:'ba03', name:'Koko Eating Bananas', diff:'Medium', section:'BS on Answers', lc:'https://leetcode.com/problems/koko-eating-bananas/'},
+  {id:'ba04', name:'Minimum days to make M bouquets', diff:'Medium', section:'BS on Answers', lc:'https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/'},
+  {id:'ba05', name:'Find the Smallest Divisor', diff:'Medium', section:'BS on Answers', lc:'https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/'},
+  {id:'ba06', name:'Capacity to Ship Packages in D Days', diff:'Medium', section:'BS on Answers', lc:'https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/'},
+  {id:'ba07', name:'Aggressive Cows (GFG)', diff:'Medium', section:'BS on Answers', lc:'https://www.geeksforgeeks.org/aggressive-cows/'},
+  {id:'ba08', name:'Book Allocation Problem', diff:'Medium', section:'BS on Answers', lc:'https://www.geeksforgeeks.org/allocate-minimum-number-pages/'},
+  {id:'ba09', name:'Painter\'s Partition Problem', diff:'Medium', section:'BS on Answers', lc:'https://www.geeksforgeeks.org/painters-partition-problem/'},
+  {id:'ba10', name:'Find the row with max 1s', diff:'Easy', section:'BS on Answers', lc:'https://www.geeksforgeeks.org/find-the-row-with-maximum-number-1s/'},
+
+  // ─── 2D ARRAYS (Easy/Med) ───
+  {id:'b2d01', name:'Search in a 2D Matrix (Strict)', diff:'Medium', section:'2D Arrays', lc:'https://leetcode.com/problems/search-a-2d-matrix/'},
+  {id:'b2d02', name:'Search in a 2D Matrix II', diff:'Medium', section:'2D Arrays', lc:'https://leetcode.com/problems/search-a-2d-matrix-ii/'},
+  {id:'b2d03', name:'Find Peak Element in 2D Grid', diff:'Medium', section:'2D Arrays', lc:'https://leetcode.com/problems/find-a-peak-element-ii/'},
+  {id:'b2d04', name:'Median in a Row-Wise Sorted Matrix', diff:'Medium', section:'2D Arrays', lc:'https://www.geeksforgeeks.org/find-median-row-wise-sorted-matrix/'},
+];
+
+// ── 9-DAY SCHEDULE ──────────────────────────────────────────────────────
+const SCHEDULE = [
+  { day:1, title:'BS Fundamentals', theme:'1D Arrays', ids:['bs01','bs02','bs03','bs04','bs05'], note:'Master the template: lo, hi, mid. Do these back-to-back.' },
+  { day:2, title:'Count & Occurrences', theme:'1D Arrays', ids:['bs06','bs07','bs08'], note:'Practice using lower_bound + upper_bound to count ranges.' },
+  { day:3, title:'Rotated Arrays', theme:'1D Arrays', ids:['bs09','bs10','bs11'], note:'Key insight: one half is always sorted — use that to decide direction.' },
+  { day:4, title:'Tricky 1D Problems', theme:'1D Arrays', ids:['bs12','bs13'], note:'Revision day: revisit Day 1-3 questions you got wrong. Then do these 2.' },
+  { day:5, title:'BS on Answers — Intro', theme:'BS on Answers', ids:['ba01','ba02','ba03'], note:'Paradigm shift: instead of searching in array, search in the answer space.' },
+  { day:6, title:'BS on Answers — Classic', theme:'BS on Answers', ids:['ba04','ba05','ba06'], note:'All 3 follow same template: check(mid) → true/false. Nail the predicate.' },
+  { day:7, title:'BS on Answers — Hard Classics', theme:'BS on Answers', ids:['ba07','ba08','ba09'], note:'Aggressive Cows + Book Allocation + Painter\'s — FAANG favorites.' },
+  { day:8, title:'Wrap-up Answers + 2D Intro', theme:'Mixed', ids:['ba10','b2d01','b2d02'], note:'Row with max 1s = warm-up. 2D matrix search: think row elimination.' },
+  { day:9, title:'2D Arrays + Full Revision', theme:'2D Arrays', ids:['b2d03','b2d04'], note:'After these 2, spend 1 hr re-attempting any unsolved questions.' },
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────
+let state = {};
+try { const s = localStorage.getItem('bs9day'); if(s) state = JSON.parse(s); } catch(e){}
+function save(){ try{localStorage.setItem('bs9day',JSON.stringify(state));}catch(e){} }
+function toggle(id){ state[id]=!state[id]; save(); render(); }
+
+function doneCnt(){ return QUESTIONS.filter(q=>state[q.id]).length; }
+function dayDone(day){ return SCHEDULE[day-1].ids.every(id=>state[id]); }
+function daysDone(){ return SCHEDULE.filter(d=>dayDone(d.day)).length; }
+
+// ── RENDER HELPERS ────────────────────────────────────────────────────────
+function diffTag(d){ return d==='Easy'?'<span class="tag tag-easy">Easy</span>':'<span class="tag tag-med">Medium</span>'; }
+function secTag(s){
+  if(s==='1D Arrays') return '<span class="tag tag-1d">1D</span>';
+  if(s==='BS on Answers') return '<span class="tag tag-ans">Answers</span>';
+  return '<span class="tag tag-2d">2D</span>';
+}
+function qHtml(q){
+  return `<div class="q-item" onclick="toggle('${q.id}')">
+    <div class="q-check${state[q.id]?' done':''}"></div>
+    <div class="q-info">
+      <div class="q-name${state[q.id]?' done':''}">${q.name}</div>
+      <div class="q-tags">${diffTag(q.diff)}${secTag(q.section)}</div>
+    </div>
+    <a class="q-link" href="${q.lc}" target="_blank" onclick="event.stopPropagation()">↗ Solve</a>
+  </div>`;
+}
+
+function renderSchedule(){
+  const el = document.getElementById('schedule-view');
+  el.innerHTML = SCHEDULE.map(d=>{
+    const qs = d.ids.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);
+    const done = qs.filter(q=>state[q.id]).length;
+    const full = done===qs.length;
+    return `<div class="day-card${full?' open':''}" id="dc${d.day}">
+      <div class="day-header" onclick="toggleDay(${d.day})">
+        <span class="day-num">DAY ${d.day}</span>
+        <span class="day-title">${d.title}</span>
+        <span class="day-meta">${done}/${qs.length} done</span>
+        <span class="day-chevron">▶</span>
+      </div>
+      <div class="day-body">
+        <div style="padding:10px 18px 8px;font-size:11px;color:var(--amber);border-bottom:1px solid var(--border);">
+          💡 ${d.note}
+        </div>
+        ${qs.map(q=>qHtml(q)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){
+  const el = document.getElementById('all-view');
+  const sections = ['1D Arrays','BS on Answers','2D Arrays'];
+  el.innerHTML = sections.map(sec=>{
+    const qs = QUESTIONS.filter(q=>q.section===sec);
+    const done = qs.filter(q=>state[q.id]).length;
+    return `<div class="section-group">
+      <div class="section-group-title">${sec} — ${done}/${qs.length}</div>
+      ${qs.map(q=>qHtml(q)).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const done = doneCnt(), total = QUESTIONS.length;
+  const pct = Math.round(done/total*100);
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-days').textContent = daysDone();
+  document.getElementById('s-pct').textContent = pct+'%';
+  document.getElementById('big-fill').style.width = pct+'%';
+  document.getElementById('pct-label').textContent = `${done} / ${total}`;
+  document.getElementById('day-mini').innerHTML = `<strong>${done}</strong> / ${total} solved`;
+}
+
+function render(){
+  renderStats();
+  renderSchedule();
+  renderAll();
+}
+
+function toggleDay(n){
+  const el = document.getElementById('dc'+n);
+  el.classList.toggle('open');
+}
+
+let curView = 'schedule';
+function setView(v, btn){
+  curView = v;
+  document.getElementById('schedule-view').style.display = v==='schedule'?'':'none';
+  document.getElementById('all-view').style.display = v==='all'?'':'none';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+// Open today's card by default (first incomplete day)
+function openFirstIncomplete(){
+  for(const d of SCHEDULE){
+    const qs = d.ids.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);
+    const done = qs.filter(q=>state[q.id]).length;
+    if(done < qs.length){
+      const el = document.getElementById('dc'+d.day);
+      if(el) el.classList.add('open');
+      break;
+    }
+  }
+}
+
+render();
+openFirstIncomplete();
+</script>
+</body>
+</html>
